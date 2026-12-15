@@ -105,7 +105,14 @@ ol li {
 p {
   margin: 0.75rem 0;
 }
-
+figcaption {
+	font-size: 0.75rem;	
+	text-align: center;
+	color: gray;
+}
+figcaption > a, figcaption > a:visited {
+	color: gray;
+}
 main img,
 main video,
 main audio {

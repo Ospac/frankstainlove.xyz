@@ -67,7 +67,6 @@
 }
 .popover-image img{
 	width: 15rem;
- border: 2px dashed #ff5f5f;
 }
 .popover-container:hover .popover-image {
   display: block;
