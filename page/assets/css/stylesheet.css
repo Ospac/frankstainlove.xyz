@@ -193,3 +193,8 @@ pre {
 	background-color: #e2dfdf80;
 	overflow-wrap: break-word;
 }
+.wavy {
+	 text-decoration: underline wavy blue;
+	text-decoration-thickness: 1px;   
+  text-underline-offset: 2px;   
+}

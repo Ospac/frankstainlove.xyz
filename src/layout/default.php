@@ -1,3 +1,6 @@
+<?php 
+	$title = $title ?? "frankstainlove.xyz"
+?>
 <!DOCTYPE html>
 <html lang="ko">
 	<head>

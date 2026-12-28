@@ -13,15 +13,7 @@
 	</head>
 	<body>
 		<header>
-			<menu>
-				<a href="/">...</a>
-				/
-				<a href="/photography/index.md">photography</a>
-				/
-				<a href="">
-					<?php echo $title ?>
-				</a>
-			</menu>
+			<?php echo $header ?>
 		</header>
 		<main class="photography-page">
 			<?php echo $body ?>
