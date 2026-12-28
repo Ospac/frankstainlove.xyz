@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-REPOSITORY="Ospac/lichen-markdown-custom"
+REPOSITORY="${LICHEN_UPDATE_REPOSITORY:-Ospac/lichen-markdown-custom}"
 INSTALL_ROOT="${1:-$(cd "$(dirname "$0")" && pwd)}"
 REQUESTED_VERSION="${2:-}"
 TEMP_DIR=""
@@ -62,8 +62,7 @@ command -v php >/dev/null 2>&1 || die "PHP is required"
 
 [ -d "$INSTALL_ROOT" ] || die "Installation folder does not exist: $INSTALL_ROOT"
 [ -d "$INSTALL_ROOT/src/cms" ] || die "Missing core folder: $INSTALL_ROOT/src/cms"
-[ -d "$INSTALL_ROOT/src/layout" ] || die "Missing core folder: $INSTALL_ROOT/src/layout"
-[ -d "$INSTALL_ROOT/page" ] || die "Missing content folder: $INSTALL_ROOT/page"
+[ -d "$INSTALL_ROOT/src/layout" ] || die "Missing layout folder: $INSTALL_ROOT/src/layout"
 [ -w "$INSTALL_ROOT" ] || die "Installation folder is not writable: $INSTALL_ROOT"
 
 INSTALL_ROOT=$(cd "$INSTALL_ROOT" && pwd)
@@ -82,7 +81,7 @@ valid_version() {
 }
 
 version_greater_than() {
-    local left right left_part right_part
+    local left right
     local left_major left_minor left_patch right_major right_minor right_patch
     left=$(normalize_version "$1")
     right=$(normalize_version "$2")
@@ -107,6 +106,7 @@ fi
 
 TARGET_VERSION=$(normalize_version "$REQUESTED_VERSION")
 valid_version "$TARGET_VERSION" || die "Invalid target version: $REQUESTED_VERSION"
+
 if [ "$CURRENT_VERSION" != "unknown" ]; then
     CURRENT_VERSION=$(normalize_version "$CURRENT_VERSION")
     valid_version "$CURRENT_VERSION" || die "Invalid current VERSION: $CURRENT_VERSION"
@@ -119,7 +119,7 @@ if [ "$CURRENT_VERSION" != "unknown" ]; then
 fi
 
 TAG="v$TARGET_VERSION"
-PACKAGE_NAME="lichen-markdown-custom-$TAG.tar.gz"
+PACKAGE_NAME="lichen-markdown-$TAG.tar.gz"
 DOWNLOAD_BASE="https://github.com/$REPOSITORY/releases/download/$TAG"
 TIMESTAMP=$(date '+%Y%m%d-%H%M%S')
 TEMP_DIR="$INSTALL_ROOT/.update-temp-$TIMESTAMP-$$"
@@ -128,7 +128,7 @@ CHECKSUM="$ARCHIVE.sha256"
 EXTRACTED="$TEMP_DIR/extracted"
 
 mkdir -p "$EXTRACTED"
-printf 'Downloading %s...\n' "$TAG"
+printf 'Downloading %s from %s...\n' "$TAG" "$REPOSITORY"
 curl --fail --silent --show-error --location \
     "$DOWNLOAD_BASE/$PACKAGE_NAME" --output "$ARCHIVE"
 curl --fail --silent --show-error --location \
@@ -155,7 +155,6 @@ PACKAGE_VERSION=$(tr -d '[:space:]' < "$EXTRACTED/VERSION")
 find "$EXTRACTED/src/cms" -type f -name '*.php' -exec php -l {} \; >/dev/null
 
 BACKUP_DIR="$INSTALL_ROOT/.update-backups/${CURRENT_VERSION:-unknown}-$TIMESTAMP"
-mkdir -p "$BACKUP_DIR"
 mkdir -p "$BACKUP_DIR/src"
 cp -a "$INSTALL_ROOT/src/cms" "$BACKUP_DIR/src/cms"
 [ -d "$INSTALL_ROOT/dist" ] && cp -a "$INSTALL_ROOT/dist" "$BACKUP_DIR/dist"
@@ -164,7 +163,7 @@ for file in run_build.sh run_dev.sh update.sh; do
     [ -f "$INSTALL_ROOT/$file" ] && cp "$INSTALL_ROOT/$file" "$BACKUP_DIR/$file"
 done
 
-printf 'Updating core from %s to %s...\n' "${CURRENT_VERSION:-unknown}" "$TARGET_VERSION"
+printf 'Updating core from %s to %s...\n' "$CURRENT_VERSION" "$TARGET_VERSION"
 PREVIOUS_CMS="$INSTALL_ROOT/.cms-previous-$$"
 cp -a "$EXTRACTED/src/cms" "$INSTALL_ROOT/.cms-candidate-$$"
 mv "$INSTALL_ROOT/src/cms" "$PREVIOUS_CMS"
@@ -185,5 +184,5 @@ PREVIOUS_CMS=""
 SWAPPED_CMS=0
 COMMITTED=1
 
-printf '\nUpdated lichen-markdown-custom to %s.\n' "$TARGET_VERSION"
+printf '\nUpdated lichen-markdown to %s.\n' "$TARGET_VERSION"
 printf 'Backup: %s\n' "$BACKUP_DIR"

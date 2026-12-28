@@ -24,6 +24,7 @@ function normalize_edit_path()
 
 $_SERVER['PATH_INFO'] = normalize_edit_path();
 
+
 ?>
 <?php
 // File tree data and HTML rendering.
@@ -33,7 +34,7 @@ function get_filetree($basePath)
 	$filter = new RecursiveCallbackFilterIterator($directory, function ($current, $key, $iterator) {
 		if ($current->getFilename()[0] === '.') { // skip hidden files and directories.
 			return FALSE;
-		} elseif (in_array($current->getBasename(), ['cms', 'layout', 'src', 'dist', 'update', '.git'])) {
+		} elseif (in_array($current->getBasename(), ['cms', 'layout', 'dist', 'update', '.git'], true)) {
 			return FALSE;
 		}
 		return TRUE;
@@ -52,12 +53,11 @@ function get_filetree($basePath)
 		}
 		$fileTree = array_merge_recursive($fileTree, $path);
 	}
-	$fileTree = array(basename(PROJECT_DIR) => $fileTree);
+	$fileTree = array(basename(SRC_DIR) => $fileTree);
 	return $fileTree;
 } ?>
-<?php function render_file($filename, $base)
+<?php function render_file_preview($filename, $base)
 { ?>
-	<?php $publicBase = preg_replace('#^/page/assets(?=/|$)#', '/assets', $base); ?>
 	<li class="file">
 		<?php $extension = strtolower(substr(strrchr($filename, '.'), 1)); ?>
 		<?php if (in_array($extension, EDITABLE_EXTENSIONS, true)): ?>
@@ -65,7 +65,7 @@ function get_filetree($basePath)
 				<span class="name"><?php echo $filename ?></span>
 			</a>
 		<?php else: ?>
-			<a href="<?php echo $publicBase . $filename ?>" target="_blank" class="link--unknown">
+			<a href="<?php echo $base . $filename ?>" target="_blank" class="link--unknown">
 				<span class="name"><?php echo $filename ?></span>
 			</a>
 		<?php endif; ?>
@@ -150,7 +150,7 @@ function get_filetree($basePath)
 			<?php if (is_array($value)): ?>
 				<?php render_directory($key, $base, $depth, $value); ?>
 			<?php else: ?>
-				<?php render_file($value, $base); ?>
+				<?php render_file_preview($value, $base); ?>
 			<?php endif; ?>
 		<?php endforeach; ?>
 	</ol>
@@ -175,7 +175,7 @@ function handle_put_request()
 			$directoryUrl .= '/';
 		}
 		$newUrl = $directoryUrl . $newName;
-		$oldPath = PROJECT_DIR . $src_path;
+		$oldPath = SRC_DIR . $src_path;
 		$directoryPath = dirname($oldPath);
 		$newPath = $directoryPath . "/" . $newName;
 		if (file_exists($oldPath)) {
@@ -193,10 +193,10 @@ function handle_put_request()
 					$dir = dirname($newUrl);
 					// we re-render the whole filetree
 					// and then let the front-end just grab the part they want to replace
-					$fileTree = get_filetree(PROJECT_DIR);
+					$fileTree = get_filetree(SRC_DIR);
 					render_filetree($fileTree, "/", 0);
 				} else {
-					render_file(basename($newUrl), $base);
+					render_file_preview(basename($newUrl), $base);
 				}
 				exit(0);
 			} else {
@@ -210,7 +210,7 @@ function handle_put_request()
 	}
 	// if no action query param was supplied, then process the default action 
 	else {
-		$_dest = fopen(PROJECT_DIR . $src_path, "w");
+		$_dest = fopen(SRC_DIR . $src_path, "w");
 		if (!$_dest) {
 			http_response_code(500);
 			header('Content-Type: text/plain');
@@ -221,8 +221,8 @@ function handle_put_request()
 		$written = stream_copy_to_stream($_src, $_dest);
 		fclose($_dest);
 		// if it was a modification of header or footer then we need to rebuild the whole site to dist
-		if ($src_path == "/page/header.md" || $src_path == "/page/footer.md") {
-			save_all_to_dist(PROJECT_DIR);
+		if ($src_path == "/header.md" || $src_path == "/footer.md") {
+			save_all_to_dist(SRC_DIR);
 		}
 		// otherwise just save the changed file to dist
 		else {
@@ -247,7 +247,7 @@ function handle_post_request()
 		exit(0);
 	}
 	$extension = strtolower(pathinfo($_SERVER['PATH_INFO'], PATHINFO_EXTENSION));
-	$destinationDirectory = dirname(PROJECT_DIR . $_SERVER['PATH_INFO']);
+	$destinationDirectory = dirname(SRC_DIR . $_SERVER['PATH_INFO']);
 	if (!is_dir($destinationDirectory) && !mkdir($destinationDirectory, 0755, true)) {
 		http_response_code(500);
 		header('Content-Type: text/plain');
@@ -273,7 +273,7 @@ function handle_post_request()
 		// replace extension with new format
 		$public_path = dirname($_SERVER['PATH_INFO']) . "/" . basename($new_basename, "." . $extension) . "." . $dest_format;
 
-		$_dest = fopen(PROJECT_DIR . $public_path, "x");
+		$_dest = fopen(SRC_DIR . $public_path, "x");
 		if (!$_dest) {
 			http_response_code(400);
 			header('Content-Type: text/plain');
@@ -306,7 +306,7 @@ function handle_post_request()
 		fclose($_dest);
 	} else {
 		$public_path = dirname($_SERVER['PATH_INFO']) . "/" . $new_basename;
-		$_dest = fopen(PROJECT_DIR . $public_path, "x");
+		$_dest = fopen(SRC_DIR . $public_path, "x");
 		if (!$_dest) {
 			http_response_code(400);
 			header('Content-Type: text/plain');
@@ -326,7 +326,7 @@ function handle_post_request()
 	save_dist($newFileUrl);
 	http_response_code(200);
 	header('Content-Type: text/html');
-	render_file(basename($public_path), $base);
+	render_file_preview(basename($public_path), $base);
 	exit(0);
 }
 
@@ -337,11 +337,11 @@ function handle_delete_request()
 		exit(1);
 	}
 	$path = $_SERVER['PATH_INFO'];
-	if (is_dir(PROJECT_DIR . $path)) {
-		delTree(PROJECT_DIR . $path);
+	if (is_dir(SRC_DIR . $path)) {
+		delTree(SRC_DIR . $path);
 		delTree(DIST_DIR . $path);
 	} else {
-		unlink(PROJECT_DIR . $path);
+		unlink(SRC_DIR . $path);
 		if (str_ends_with($path, '.md')) {
 			// if it's a .md file, remove the corresponding .html file from DIST_DIR
 			$htmlPath = preg_replace('/\.md$/', '.html', $path);
@@ -357,7 +357,7 @@ function handle_delete_request()
 
 function handle_patch_request()
 {
-	mkdir(PROJECT_DIR . $_SERVER['PATH_INFO']);
+	mkdir(SRC_DIR . $_SERVER['PATH_INFO']);
 	http_response_code(200);
 	header('Content-Type: text/html');
 	$dir = dirname($_SERVER['PATH_INFO']);
@@ -464,9 +464,11 @@ if ($requestMethod === 'PUT') {
 			letter-spacing: inherit;
 			tab-size: inherit;
 		}
+
 		.syntax-editor code {
 			background: none;
 		}
+
 		.syntax-editor pre {
 			pointer-events: none;
 			color: #202124;
@@ -479,7 +481,6 @@ if ($requestMethod === 'PUT') {
 			background: transparent;
 			caret-color: #202124;
 		}
-
 
 		.syntax-heading { color: #7c3aed; font-weight: bold; }
 		.syntax-strong { color: #2563eb; font-weight: bold; }
@@ -693,21 +694,15 @@ if ($requestMethod === 'PUT') {
 		}
 
 		function highlightMarkdownLine(line) {
-			const escaped = escapeEditorHtml(line);
-			if (/^\s*#{1,6}\s/.test(line)) {
-				return `<span class="syntax-heading">${escaped}</span>`;
-			}
-			if (/^\s*>/.test(line)) {
-				return `<span class="syntax-quote">${escaped}</span>`;
-			}
-
-			const tokenPattern = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|!?\[[^\]]+\]\([^\)]+\))/g;
+			const tokenPattern = /(<!--.*?-->|<\/?[A-Za-z][^>]*>|\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|!?\[[^\]]+\]\([^\)]+\))/g;
 			let result = '';
 			let lastIndex = 0;
 			for (const match of line.matchAll(tokenPattern)) {
 				result += escapeEditorHtml(line.slice(lastIndex, match.index));
 				const token = escapeEditorHtml(match[0]);
-				const className = match[0].startsWith('`')
+				const className = match[0].startsWith('<')
+					? 'syntax-html-tag'
+					: match[0].startsWith('`')
 					? 'syntax-code'
 					: match[0].startsWith('[') || match[0].startsWith('![')
 						? 'syntax-link'
@@ -717,6 +712,12 @@ if ($requestMethod === 'PUT') {
 			}
 			result += escapeEditorHtml(line.slice(lastIndex));
 
+			if (/^\s*#{1,6}\s/.test(line)) {
+				return `<span class="syntax-heading">${result}</span>`;
+			}
+			if (/^\s*>/.test(line)) {
+				return `<span class="syntax-quote">${result}</span>`;
+			}
 			if (/^\s*(?:[-*+]\s|\d+\.\s)/.test(line)) {
 				return `<span class="syntax-list">${result}</span>`;
 			}
@@ -755,7 +756,7 @@ if ($requestMethod === 'PUT') {
 			const parts = path.split('/');
 			const fileName = parts[parts.length - 1] || 'index.md';
 			const slug = fileName.replace(/\.[^.]+$/, '');
-			return `/page/assets/image/${slug}/`;
+			return `/assets/image/${slug}/`;
 		}
 
 		function syncEditorScroll() {
@@ -767,7 +768,6 @@ if ($requestMethod === 'PUT') {
 		}
 
 		function previewPagePath(path) {
-			path = path.replace(/^\/page(?=\/|$)/, '');
 			if (path === '' || path.endsWith('/')) {
 				return `${path}index.html` || '/index.html';
 			}
@@ -875,6 +875,13 @@ if ($requestMethod === 'PUT') {
 			input.focus();
 			updateSyntaxHighlight();
 			input.addEventListener('scroll', syncEditorScroll);
+			input.addEventListener('keydown', function (event) {
+				if (event.key !== 'Tab') return;
+
+				event.preventDefault();
+				input.setRangeText('\t', input.selectionStart, input.selectionEnd, 'end');
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+			});
 			input.addEventListener('input', onContentInput);
 			input.addEventListener('input', function () {
 				contentModified = true;
@@ -1083,7 +1090,6 @@ if ($requestMethod === 'PUT') {
 			const isImage = file.type.startsWith('image/') ||
 				/\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(fileName);
 			const uploadPath = isImage ? currentDocumentImagePath() : uploadContextPath;
-			const publicUploadPath = uploadPath.replace(/^\/page(?=\/|$)/, '');
 			try {
 				const res = await fetch('/cms/edit.php' + uploadPath + fileName, {
 					method: 'POST',
@@ -1100,7 +1106,7 @@ if ($requestMethod === 'PUT') {
 				const uploadDirectory = document.querySelector(`details[data-path="${uploadPath}"] > ol`);
 				if (uploadDirectory) uploadDirectory.appendChild(newNode).scrollIntoView();
 				if (insertUpload) {
-					const filePath = publicUploadPath + fileName;
+					const filePath = uploadPath + fileName;
 					document.getElementById('panel_files').classList.add('hidden');
 					document.getElementById('panel_editor').classList.remove('hidden');
 					const el = document.getElementById('content');
@@ -1143,8 +1149,8 @@ if ($requestMethod === 'PUT') {
 			<div class="syntax-editor">
 				<pre id="highlight" aria-hidden="true"><code></code></pre>
 				<textarea id="content" autocomplete="off" spellcheck="false"><?php
-				if (file_exists(PROJECT_DIR . $_SERVER['PATH_INFO'])) {
-					echo file_get_contents(PROJECT_DIR . $_SERVER['PATH_INFO']);
+				if (file_exists(SRC_DIR . $_SERVER['PATH_INFO'])) {
+					echo file_get_contents(SRC_DIR . $_SERVER['PATH_INFO']);
 				}
 				?></textarea>
 			</div>
@@ -1169,7 +1175,7 @@ if ($requestMethod === 'PUT') {
 					<code>[external link](https://abc.xyz)<br>[internal link](/page.md)<br>![image alt](/assets/image.jpg)</code>
 					<code>`preformatted`<br>> blockquote</code>
 					<code>&lt;span markdown="1"&gt;<br/>**Markdown** inside<br/> *HTML*&lt;/span&gt;</code>
-					<a href="/cms/edit.php/page/cheatsheet.md" target="_blank">Markdown cheatsheet</a>
+					<a href="/cms/edit.php/cheatsheet.md" target="_blank">Markdown cheatsheet</a>
 
 				<?php endif; ?>
 
@@ -1178,7 +1184,7 @@ if ($requestMethod === 'PUT') {
 			<div class="controls">
 				<button id="toggle-files"
 					onclick="document.getElementById('panel_files').classList.toggle('hidden'); document.getElementById('panel_editor').classList.toggle('hidden');">Files</button>
-				<button id="toggle-cheatsheet" data-path="/page/assets/"
+				<button id="toggle-cheatsheet" data-path="/assets/"
 					onclick="uploadContextPath = this.dataset.path; insertUpload = true; document.getElementById('upload').click();">Upload</button>
 				<button id="toggle-cheatsheet"
 					onclick="document.getElementById('help').classList.toggle('hidden');">Help</button>
@@ -1190,7 +1196,7 @@ if ($requestMethod === 'PUT') {
 		<div class="panel hidden" id="panel_files">
 			<nav id="files" style="flex-grow: 1;">
 				<?php // top-level dir
-				$fileTree = get_filetree(PROJECT_DIR);
+				$fileTree = get_filetree(SRC_DIR);
 				?>
 				<?php render_filetree($fileTree, "/", 0) ?>
 			</nav>

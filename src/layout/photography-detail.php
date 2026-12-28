@@ -9,7 +9,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<link rel="stylesheet" href="/assets/css/stylesheet.css">
 		<link rel="stylesheet" href="/assets/css/photography.css">
-		<link rel="icon" type="image/x-icon" href="/page/assets/image/favicon.ico">
+		<link rel="icon" type="image/x-icon" href="/assets/image/favicon.ico">
 	</head>
 	<body>
 		<header>

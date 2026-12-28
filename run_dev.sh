@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-PORT=${PORT:-8000}
+PORT=8000
 
 kill_port() {
     case "$(uname -s)" in
@@ -24,5 +24,5 @@ kill_port() {
 }
 
 kill_port
-cd "$(dirname "$0")" || exit 1
-php -S 127.0.0.1:"$PORT" -t . src/cms/router.php
+cd "$(dirname "$0")/src" || exit 1
+php -S 127.0.0.1:8000 cms/router.php

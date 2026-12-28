@@ -1,170 +1,99 @@
 <?php
+require_once "utils.php";
 
-require_once __DIR__ . "/utils.php";
+// the requested URI
+$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-function normalize_request_path()
-{
-    $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-    return '/' . ltrim(urldecode($requestUri), '/');
-}
+// remove leading slash for easier handling
+$requestedFile = ltrim($requestUri, '/');
+$filePath = SRC_DIR . '/' . $requestedFile;
 
-function is_protected_path($requestUri)
-{
-    return preg_match('#^/(src|page|dist)(/|$)#', $requestUri) === 1;
-}
-
-function handle_cms_request($requestUri)
-{
-    if (!preg_match('#^/cms/([^/]+\.php)(/.*)?$#', $requestUri, $matches)) {
-        return false;
-    }
-
-    $script = CMS_DIR . '/' . $matches[1];
-    if (!is_file($script)) {
-        http_response_code(404);
-        exit('404 Not Found');
-    }
-
-    $_SERVER['PATH_INFO'] = $matches[2] ?? '';
-    if ($matches[1] === 'render.php') {
-        unset($_SERVER['REDIRECT_URL']);
-    }
-
-    include $script;
-    return true;
-}
-
-function static_path($requestUri)
-{
-    return str_starts_with($requestUri, '/assets/')
-        ? PAGE_DIR . $requestUri
-        : PROJECT_DIR . $requestUri;
-}
-
-function serve_static_asset($requestUri)
-{
-    if (!str_starts_with($requestUri, '/assets/')) {
-        return false;
-    }
-
-    $path = static_path($requestUri);
-    if (!is_file($path)) {
-        return false;
-    }
-
-    $mimeTypes = [
-        'css' => 'text/css; charset=UTF-8',
-        'js' => 'application/javascript; charset=UTF-8',
-        'mjs' => 'application/javascript; charset=UTF-8',
-        'json' => 'application/json; charset=UTF-8',
-        'svg' => 'image/svg+xml',
-        'jpg' => 'image/jpeg',
-        'jpeg' => 'image/jpeg',
-        'png' => 'image/png',
-        'gif' => 'image/gif',
-        'webp' => 'image/webp',
-        'avif' => 'image/avif',
-        'ico' => 'image/x-icon',
-        'woff' => 'font/woff',
-        'woff2' => 'font/woff2',
-        'ttf' => 'font/ttf',
-        'otf' => 'font/otf',
-    ];
-    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-    $mimeType = $mimeTypes[$extension] ?? mime_content_type($path);
-
-    if ($mimeType !== false) {
-        header('Content-Type: ' . $mimeType);
-    }
-    readfile($path);
-    return true;
-}
-
-function render_source_page($requestUri)
-{
-    $sourcePath = static_path($requestUri);
-    if (is_file($sourcePath) && !str_ends_with(strtolower($sourcePath), '.md')) {
-        return false;
-    }
-
-    $markdownPath = PAGE_DIR . $requestUri . '.md';
-    $indexMarkdownPath = PAGE_DIR . rtrim($requestUri, '/') . '/index.md';
-
-    if ($requestUri === '/' || str_ends_with($requestUri, '/')) {
-        if (!is_file($indexMarkdownPath)) {
-            return false;
-        }
-
-        $_SERVER['PATH_INFO'] = content_relative_path(rtrim($requestUri, '/') . '/index.md');
-        unset($_SERVER['REDIRECT_URL']);
-        include CMS_DIR . '/render.php';
+// if the request is for the root directory or a folder, check for index files
+if ($requestUri === '/' || substr($requestUri, -1) === '/') {
+    // check for /index.html or /subfolder/index.html
+    $indexHtml = SRC_DIR . $requestUri . 'index.html';
+    if (file_exists($indexHtml)) {
+        readfile($indexHtml); // Serve the index.html file
         return true;
     }
 
-    if (is_file($markdownPath)) {
-        $_SERVER['PATH_INFO'] = content_relative_path($requestUri . '.md');
-        unset($_SERVER['REDIRECT_URL']);
-        include CMS_DIR . '/render.php';
-        return true;
-    }
-
-    if (str_ends_with($requestUri, '.html')) {
-        $markdownPath = PAGE_DIR . substr($requestUri, 0, -5) . '.md';
-        if (is_file($markdownPath)) {
-            $_SERVER['PATH_INFO'] = content_relative_path(substr($requestUri, 0, -5) . '.md');
-            unset($_SERVER['REDIRECT_URL']);
-            include CMS_DIR . '/render.php';
+    // check for /index.md or /subfolder/index.md
+    $relPath = $requestUri . 'index.md';
+    $indexMarkdown = SRC_DIR . $relPath;
+    if (file_exists($indexMarkdown)) {
+        // handle this route later as /cms/render.php/file.md
+        $requestedFile = "/cms/render.php" . $relPath;
+    } else {
+        // only fall back to the built page when there is no source page
+        $distHtml = DIST_DIR . $requestUri . 'index.html';
+        if (file_exists($distHtml)) {
+            readfile($distHtml);
             return true;
         }
     }
-
-    return false;
 }
 
-function serve_dist_fallback($requestUri)
-{
-    $distPath = DIST_DIR . $requestUri;
-    if ($requestUri === '/' || str_ends_with($requestUri, '/')) {
-        $distPath = DIST_DIR . rtrim($requestUri, '/') . '/index.html';
-    } elseif (!pathinfo($requestUri, PATHINFO_EXTENSION)) {
-        $distPath .= '.html';
-    }
-
-    if (!is_file($distPath)) {
+// Serve static source files directly, but render Markdown on every request so
+// edits are immediately visible while using the development server.
+if (file_exists($filePath) && is_file($filePath)) {
+    $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+    if ($ext === 'md') {
+        $requestedFile = "/cms/render.php" . $requestUri;
+    } else {
         return false;
     }
+} else if (strtolower(pathinfo($requestUri, PATHINFO_EXTENSION)) === 'html') {
+    // Match the public build URL while still rendering from the Markdown source.
+    $markdownPath = preg_replace('/\.html$/i', '.md', $requestUri);
+    if (file_exists(SRC_DIR . $markdownPath)) {
+        $requestedFile = "/cms/render.php" . $markdownPath;
+    } else if (file_exists(DIST_DIR . $requestUri)) {
+        readfile(DIST_DIR . $requestUri);
+        return true;
+    }
+}
 
-    readfile($distPath);
+// if the requested file doesn't contain .php
+if (!preg_match('/\.php/' , $requestedFile)) {
+
+    // first try file.html
+    $htmlFile = SRC_DIR . '/' . $requestedFile . '.html';
+    if (file_exists($htmlFile)) {
+        readfile($htmlFile);  // serve directly if found
+        return true;
+    }
+
+    // then try file.md, and pass to render.php if found
+    $markdownFile = SRC_DIR . '/' . $requestedFile . '.md';
+    if (file_exists($markdownFile)) {
+        // handle this route later as /cms/render.php?file.md
+        $requestedFile = "/cms/render.php/" . $requestedFile . '.md';
+    } else {
+        // use dist only when there is no corresponding source file
+        $htmlFile = DIST_DIR . '/' . $requestedFile . '.html';
+        if (file_exists($htmlFile)) {
+            readfile($htmlFile);
+            return true;
+        }
+    }
+}
+
+// Regular expression to split a url between the script name and the path afterwards
+// e.g. /cms/edit.php/blue.md gets split into /cms/edit.php and /blue.md
+$pattern = '/(\/[^\/]+\.php)(\/.*)$/';
+
+// Check if the pattern matches
+if (preg_match($pattern, $requestedFile, $matches)) {
+    $script = ltrim($matches[1], '/');
+    $path = $matches[2];
+    $_SERVER['PATH_INFO'] = $path;
+    chdir(SRC_DIR . "/cms");
+    include $script;
     return true;
+} else {
+    echo "No match found.\n";
 }
 
-$requestUri = normalize_request_path();
-
-if (str_contains($requestUri, '..')) {
-    http_response_code(400);
-    exit('Invalid path');
-}
-
-if (is_protected_path($requestUri)) {
-    http_response_code(404);
-    exit('404 Not Found');
-}
-
-if (handle_cms_request($requestUri)) {
-    return true;
-}
-
-if (serve_static_asset($requestUri)) {
-    return true;
-}
-
-if (render_source_page($requestUri)) {
-    return true;
-}
-
-if (serve_dist_fallback($requestUri)) {
-    return true;
-}
-
+// if no match, return a 404 error
 http_response_code(404);
 echo "404 Not Found";

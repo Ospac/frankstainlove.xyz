@@ -29,17 +29,15 @@ jobs:
           php-version: '8.2'
 
       - name: Build site
-        run: php src/cms/build.php
+        run: ./run_build.sh
 
-      - name: Prepare Pages artifact
-        run: |
-          mkdir _site
-          cp -RL dist/. _site/
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
 
   deploy:
     environment:
