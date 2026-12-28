@@ -1,12 +1,11 @@
 ---
 title: 작고 귀여운 웹
-layout: archive
+layout: web
 ---
 
 <section markdown="1">
 ## 월드 와이드 웹
 컴퓨터들의 연결망, 인터넷이라고 불리는 것
-
 물리학자들이 논문을 공유하기 위해 만든 시스템. 문서들의 공유지를 위해 만들었으나.. 지금은!?
 
 ![https://maggieappleton.com/ai-dark-forest](../../assets/image/small-web/cozyweb.BVIqIDfT_Z2uyjBB.avif)
@@ -33,7 +32,7 @@ layout: archive
 ## 물질로 이루어진 월드 와이드 웹
 페이지는 파일들로 이루어진다. (`.html`, `.css`, `.js` `.png`, `.jpg`, `.webp`)
 ![](../../assets/image/small-web/smallweb_page_network.png)
-파일은 결국 모두 텍스트! 멀리 있는 컴퓨터에 이진법의 전기 신호 형태로 저장되고, 우리가 웹사이트에 접속할때, 요청할때 광케이블을 타고 파일이 전송된다.
+파일은 결국 모두 텍스트! 멀리 있는 컴퓨터에 이진법의 전기 신호 형태로 저장되고, 우리가 웹사이트에 접속할때, 요청할때 광케이블을 타고 파일이 전송된다. 월드 와이드 웹은 전세계의 컴퓨터들을 선들로 연결해둔 것
 
 
 > 월드 와이드 웹이 의존하는 인프라들은 복잡하다 ...
@@ -84,7 +83,6 @@ e.g. 블로그, 가든, 웹자보, 웹진, 포트폴리오, 선언문, 시, 미�
 ## 웹페이지 작성하기
 [HTML](html.md),
 [CSS](css.md),
-[lichen-markdown](lichen-markdown-cms.md)
 </section>
 
 <section markdown="1">
