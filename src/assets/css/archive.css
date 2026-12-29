@@ -20,13 +20,13 @@ header {
 .archive-container{
 	max-width: none;
 	position: relative;
-  margin: 0;
 	z-index: 1;
 }
 .archive-container img {
 	max-width: 500px;
   min-width: 250px;
 }
+
 .archive-container p {
 	display: inline-block;
 	margin: 5px 30px 0 0;
@@ -36,6 +36,7 @@ header {
 .archive-inner {
 	margin: 0 20px;
 }
+
 .archive-inner  h2 {
 	color: black;
 	font-weight: 500;
@@ -66,6 +67,65 @@ header {
   border: none;
   background-color: #ddffb354;
 }
+@media (max-width: 768px){
+  .archive-container img {
+    max-width: 250px;
+    min-width: auto;
+  }
+  .archive-container p {
+    margin: 0;
+  }
+  .archive-inner {
+    margin: 0;
+  }
+  .archive-inner > section {
+    margin-right: 0;
+  }
+  ul {
+    padding: 0 0 0 1rem;
+  }
+}
+code {
+  background-color: #cdc7c7c1;
+  color: rgb(15, 51, 243);
+}
+pre code {
+  color: inherit;
+  background-color: initial;
+}
 .ascii pre {
   background: none;
+}
+
+.elephant{
+  font-size: 12px;
+  text-align: right;
+
+  position: absolute;
+  min-width: 150px;
+  right: -10%;
+  bottom: -25%;
+  transform: rotate(-12deg);
+}
+.elephant > img {
+  min-width: 150px;
+  margin: 0;
+}
+
+@media (max-width: 768px){
+  .relative {
+    position: static;
+  }
+  .elephant{
+    right: 15%;
+    bottom: 0;
+    transform: rotate(0);
+  }
+  .elephant > span {
+    font-size: 0;
+  }
+  .elephant > span::after {
+    content: "휴!";
+    font-size: 12px;
+  }
 }

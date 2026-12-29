@@ -6,13 +6,14 @@ layout: web
 <section markdown="1">
 ## 월드 와이드 웹
 컴퓨터들의 연결망, 인터넷이라고 불리는 것
-물리학자들이 논문을 공유하기 위해 만든 시스템. 문서들의 공유지를 위해 만들었으나.. 지금은!?
+물리학자들이 논문을 공유하기 위해 만든 시스템. 팀 버너스 리<sup>Tim Berners-Lee</sup>가 고안했다.
+문서들의 공유지를 위해 만들어졌으나, 지금은!?
 
 ![https://maggieappleton.com/ai-dark-forest](../../assets/image/small-web/cozyweb.BVIqIDfT_Z2uyjBB.avif)
 
 - [최초의 웹사이트](http://info.cern.ch/hypertext/WWW/TheProject.html)
 </section>
-
+  
 <section markdown="1">
 ## 거대 기술로서의 웹의 문제
 - 2011년과 비교해서 웹사이트의 사이즈가 5배 이상 증가
@@ -47,7 +48,7 @@ layout: web
 직접 타이핑해서 작성하는 코딩은 투박하다. 홈질을 이어나가다 보면 정렬이 일정하지 않고 시간이 든다. 어떤 색의 실을 쓸지 고르고, 질감을 느끼고 손에 익음을 느낄 수 있다. 그리고 무엇보다 그냥 하면 된다. 바늘과 실만 있다면.
 
 ---
-원래부터 존재했던 인프라에 의존하기
+태양광을 인프라로 사용하는 사이트
 
 - [LOW←TECH MAGAZINE](https://solar.lowtechmagazine.com/)
 - [solarprotocol](https://solarprotocol.net/)
@@ -60,7 +61,7 @@ layout: web
 [인디 웹<sup>indie web</sup>](https://indieweb.org/), [핸드메이드 웹<sup>handmade web</sup>](https://luckysoap.com/handmadeweb/handmadeweb_korean.html), 스몰 웹<sup>small web</sup>, [디지털 가든<sup>digital garden</sup>](https://maggieappleton.com/garden-history)∙∙∙ 그리고 홈피<sup>my small and cute</sup>..?
 ![https://maggieappleton.com/garden-history](../../assets/image/small-web/interoperable_shrink_vmtvx6.webp)
 
-- [http](href="https://ko.wikipedia.org/wiki/HTTP")
+- [http](https://ko.wikipedia.org/wiki/HTTP)
 - [gopher](https://ko.wikipedia.org/wiki/%EA%B3%A0%ED%8D%BC_(%ED%94%84%EB%A1%9C%ED%86%A0%EC%BD%9C))
 - [gemini](https://en.wikipedia.org/wiki/Gemini_(protocol))
 
@@ -77,12 +78,6 @@ e.g. 블로그, 가든, 웹자보, 웹진, 포트폴리오, 선언문, 시, 미�
 정적 웹페이지 vs. 동적 웹페이지
 - 문서에 가까운 것은 정적 웹페이지, 앱에 가까운 것은 동적 웹페이지
 - 
-</section>
-
-<section markdown="1">
-## 웹페이지 작성하기
-[HTML](html.md),
-[CSS](css.md),
 </section>
 
 <section markdown="1">

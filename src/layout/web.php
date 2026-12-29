@@ -16,7 +16,8 @@
 			<ul>
 				<a href="/archive/homepage-workshop/index">작은 웹</a>,
 				<a href="/archive/homepage-workshop/html">HTML</a>,
-				<a href="/archive/homepage-workshop/css">CSS</a>
+				<a href="/archive/homepage-workshop/css">CSS</a>,
+				<a href="/archive/markdown">markdown</a>
 			</ul>
 		</header>
 		<main class="archive-container">
@@ -24,5 +25,10 @@
 				<?php echo $body ?>
 			</div>
 		</main>
+    <footer>
+      <div class="page-size-wrapper">
+	      Page Size: <span id="page-size"></span>
+      </div>
+    </footer>
 	</body>
 </html>

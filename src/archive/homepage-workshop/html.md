@@ -12,11 +12,9 @@ layout: web
 ```html
 <strong>
   만약 이끼가 꿈을 꾼다면, 나는 그들이 비를 꿈꿀 것이라 확신한다 
-  (이끼와 함께)
 </strong>
 ```
-<strong>만약 이끼가 꿈을 꾼다면, 나는 그들이 비를 꿈꿀 것이라 확신한다 
-(이끼와 함께)</strong>
+<strong>만약 이끼가 꿈을 꾼다면, 나는 그들이 비를 꿈꿀 것이라 확신한다</strong>
 
 <section>
 </section>
@@ -48,7 +46,7 @@ layout: web
 
 - 하나의 글에 얼마나 많은 문서를 연결할 수 있을까? 
 - [우리의 공간들이 원으로 연결된다면?](https://baccyflap.com/noai/)
-- [하이퍼링크는 공간(다른 컴퓨터)를 넘어 다른 시간으로도 연결된다](https://web.archive.org/)
+- [하이퍼링크는 다른 시간으로도 연결된다](https://web.archive.org/)
 ```html
 <a href="www.frankstainlove.xyz">
   frankstainlove.xyz
@@ -64,12 +62,12 @@ layout: web
 
 <section markdown="1">
 ## img
+![](../../assets/image/archive/homepage-workshop/tag_attribute.svg)
 ```
 <img src="/assets/image/archive/homepage-workshop/img.webp" 
 alt="우리에게 다른집은 없다, 1986, soviet poster" />
 ```
-<img src="/assets/image/archive/homepage-workshop/img.webp" 
-alt="우리에게 다른집은 없다, 1986, soviet poster" />
+<img src="/assets/image/archive/homepage-workshop/img.webp" alt="우리에게 다른집은 없다, 1986" />
 
 </section>
 
@@ -123,12 +121,23 @@ alt="우리에게 다른집은 없다, 1986, soviet poster" />
 </section>
 <section markdown="1">
 
-## `<head>`와 `<body>` 
+## `<head>` 
 `head` 태그에는 현재 문서의 설정, 메타데이터를 위한 태그가 들어간다.
-- 
-!doctype html
-charset="UTF-8"
-lang="ko"
+![head태그와 body태그가 들어간 html코드](../../assets/image/archive/homepage-workshop/head_body.webp)
+
+- `!DOCTYPE html`: 현재 문서가 `html` 문서라는 표시
+- `html` 태그 내부에 `head`, `body`태그가 들어가는 형태
+- `title` 현재 페이지의 제목, 브라우저 탭에서 표시되는 제목
+- `meta` : 사이트에 대한 설정을 할 수 있는 태그
+```
+# 없으면 글자가 깨져보일 수 있다.
+<meta charset="UTF-8">
+
+# 모바일 기기 화면을 위해 픽셀의 크기를 맞추는 코드
+<meta name="viewport" content="width=device-width, initial-scale=1"> 
+```
+- `link` : `stylesheet`, `favicon`, `font`같은 asset들을 현재 문서에 불러올때 쓰인다.
+
 </section>
 
 
